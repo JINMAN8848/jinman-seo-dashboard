@@ -50,7 +50,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+          # NO `cache: 'npm'` here. This repo ships no package.json and no
+          # lockfile (package-lock/npm-shrinkwrap/yarn.lock/pnpm-lock are all
+          # absent), so setup-node's cache step aborts the whole job with
+          # "Dependencies lock file is not found" before the deploy step can
+          # run. The deploy only needs node + `npx wrangler`.
 
       # No-op build: dist/index.html is the artifact committed by the boss's
       # local `node build.mjs` run. The cron branch (Monday 09:00) only deploys
