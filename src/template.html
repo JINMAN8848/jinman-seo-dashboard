@@ -41,6 +41,12 @@
     <div class="value">{{KPI_BAIDU_TOTAL}}</div>
     <div class="detail">总点击 {{KPI_BAIDU_CLICKS}} / 展示 {{KPI_BAIDU_IMPR}}</div>
   </div>
+
+  <div class="kpi">
+    <div class="label">百度无排名关键词</div>
+    <div class="value">{{KPI_BAIDU_NORANK}}</div>
+    <div class="detail">接口不返回排名 · 单独一桶，不计为错误</div>
+  </div>
 </div>
 
 <div class="grid">
@@ -103,7 +109,8 @@
 </div>
 
 <div class="card">
-  <h2>⚠️ 百度 ERR 关键词（API 失败）</h2>
+  <h2>⚠️ 百度 ERR 关键词（解析异常）</h2>
+  <p class="stamp">注：历史 CSV（2026-09-27 / 09-28）用 ERR 表示「接口未返回排名」，与新的 NO_RANK 同义；真正的接口失败会以脚本非零退出码上报，不会写入 CSV。</p>
   <table>
     <thead>
       <tr><th>日期</th><th>关键词</th><th>类目</th></tr>
@@ -112,6 +119,19 @@
       {{BAIDU_ERR_ROWS}}
     </tbody>
   </table>
+<div class="card">
+  <h2>百度无排名关键词（接口不提供排名）</h2>
+  <p class="stamp">百度统计 Tongji 接口 source/baidu/a 只返回 search_term / count / pv_count / visit_count / bounce_ratio / avg_visit_time，没有排名字段。这些词有点击与展示但没有名次，因此单独一桶，不计为错误。</p>
+  <table>
+    <thead>
+      <tr><th>日期</th><th>关键词</th><th>类目</th><th>点击</th><th>展示</th></tr>
+    </thead>
+    <tbody>
+      {{BAIDU_NORANK_ROWS}}
+    </tbody>
+  </table>
+</div>
+
 </div>
 
 <footer>

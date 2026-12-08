@@ -229,11 +229,13 @@ const baiduMetrics = (() => {
   let totalRows = 0;
   let totalClicks = 0;
   let totalImpr = 0;
-  const rankedRows = []; // rank is numeric
-  const errRows = [];
+  const rankedRows = [];  // rank is numeric
+  const errRows = [];     // rank column holds something that is not a rank
+  const noRankRows = [];  // the interface did not provide a rank at all
+  const allRows = [];     // every row, used for the click/impression top list
 
   for (const day of baiduDaily) {
-    byDate[day.date] = { total: 0, ranked: 0, err: 0, clicks: 0, impressions: 0 };
+    byDate[day.date] = { total: 0, ranked: 0, err: 0, no_rank: 0, clicks: 0, impressions: 0 };
     for (const r of day.rows) {
       totalRows++;
       const clicks = parseInt(r.clicks ?? '0', 10) || 0;
@@ -243,7 +245,31 @@ const baiduMetrics = (() => {
       byDate[day.date].total++;
       byDate[day.date].clicks += clicks;
       byDate[day.date].impressions += impr;
-      if (rankStr === 'ERR' || isNaN(rankNum)) {
+      allRows.push({
+        date: day.date,
+        keyword: r.keyword,
+        category: r.category,
+        rank: rankNum,
+        rankRaw: rankStr,
+        clicks,
+        impressions: impr,
+      });
+      if (rankStr === 'NO_RANK' || rankStr === 'ERR') {
+        // The Baidu Tongji interface (source/baidu/a) returns no rank field.
+        // 'NO_RANK' is the marker written since 2026-12-08; 'ERR' is the legacy
+        // marker the pre-2026-12-08 script wrote for the very same condition
+        // (the API handed back no rank). Both mean "no rank available", never
+        // "the request failed", so they get their own bucket instead of the
+        // error bucket. Inventing a numeric rank would be the one wrong move.
+        byDate[day.date].no_rank++;
+        noRankRows.push({
+          date: day.date,
+          keyword: r.keyword,
+          category: r.category,
+          clicks,
+          impressions: impr,
+        });
+      } else if (rankStr === '' || isNaN(rankNum)) {
         byDate[day.date].err++;
         errRows.push({ date: day.date, keyword: r.keyword, category: r.category });
       } else {
@@ -268,11 +294,15 @@ const baiduMetrics = (() => {
     total: byDate[d].total,
     ranked: byDate[d].ranked,
     err: byDate[d].err,
+    no_rank: byDate[d].no_rank,
     clicks: byDate[d].clicks,
     impressions: byDate[d].impressions,
   }));
 
-  const top = rankedRows
+  // The TOP list ranks by impressions only - a Baidu row does not need a rank
+  // value to be useful, so it is built from every row, not only from the rows
+  // that happen to carry a numeric rank.
+  const top = allRows
     .filter((r) => r.impressions > 0)
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, 20);
@@ -290,6 +320,8 @@ const baiduMetrics = (() => {
     latestStats,
     top,
     errRows: errRows.slice(0, 20),
+    noRankRows: noRankRows.slice(0, 20),
+    noRankTotal: noRankRows.length,
   };
 })();
 
@@ -510,12 +542,25 @@ const baiduErrRows = baiduMetrics.errRows.length === 0
       <td><span class="tag tag-cat">${escapeHtml(k.category || '?')}</span></td>
     </tr>`).join('');
 
+// Rows whose rank column is NO_RANK (or the legacy ERR marker): the interface
+// gave no rank, the row itself is fine. Click/impression values are real.
+const baiduNoRankRows = baiduMetrics.noRankRows.length === 0
+  ? '<tr><td colspan="5" class="muted">无无排名关键词</td></tr>'
+  : baiduMetrics.noRankRows.map((k) => `
+    <tr>
+      <td><code>${escapeHtml(k.date)}</code></td>
+      <td>${escapeHtml(k.keyword)}</td>
+      <td><span class="tag tag-cat">${escapeHtml(k.category || '?')}</span></td>
+      <td class="num">${k.clicks}</td>
+      <td class="num">${k.impressions}</td>
+    </tr>`).join('');
+
 // Latest-day stats
 const latestGsc = gscMetrics.latest
   ? `${gscMetrics.latest} · 总 ${gscMetrics.latestStats.total} / 已索引 ${gscMetrics.latestStats.indexed} / 失败 ${gscMetrics.latestStats.fail} / API 错误 ${gscMetrics.latestStats.api_err}`
   : '无 GSC 数据';
 const latestBaidu = baiduMetrics.latest
-  ? `${baiduMetrics.latest} · 总 ${baiduMetrics.latestStats.total} 词 / 有排名 ${baiduMetrics.latestStats.ranked} / ERR ${baiduMetrics.latestStats.err}`
+  ? `${baiduMetrics.latest} · 总 ${baiduMetrics.latestStats.total} 词 / 有排名 ${baiduMetrics.latestStats.ranked} / 无排名 ${baiduMetrics.latestStats.no_rank} / ERR ${baiduMetrics.latestStats.err}`
   : '无百度数据';
 
 // Page CSS (inline, scoped, dark-friendly)
@@ -587,6 +632,7 @@ const TPL_VARS = {
   KPI_BAIDU_CLICKS: baiduMetrics.totalClicks,
   KPI_BAIDU_IMPR: baiduMetrics.totalImpr,
   KPI_BAIDU_LATEST: escapeHtml(latestBaidu),
+  KPI_BAIDU_NORANK: baiduMetrics.noRankTotal,
   GSC_COV_CHART: gscCoverageChart,
   GSC_COV_LEGEND: gscCoverageLegend,
   GSC_MOB_CHART: gscMobileChart,
@@ -597,6 +643,7 @@ const TPL_VARS = {
   FAILED_URLS_ROWS: failedUrlsRows,
   TOP_KEYWORDS_ROWS: topKeywordsRows,
   BAIDU_ERR_ROWS: baiduErrRows,
+  BAIDU_NORANK_ROWS: baiduNoRankRows,
   DATA_SOURCES: dataSources.length
     ? dataSources.map((s) => `<li><code>${escapeHtml(s)}</code></li>`).join('')
     : '<li class="muted">无数据</li>',
