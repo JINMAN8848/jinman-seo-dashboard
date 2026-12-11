@@ -101,6 +101,54 @@ function loadCsvGroup(prefix) {
 const baiduDaily = loadCsvGroup('baidu-keyword-rank-');
 const gscDaily = loadCsvGroup('gsc-inspection-');
 
+// ---------------------------------------------------------------------------
+// 3b. Quota-blocked URLs (the 429 wall)
+// ---------------------------------------------------------------------------
+// The URL Inspection API allows 2000 inspections per property per day. A
+// run that hits that wall gets HTTP 429 for every remaining URL, and the
+// collector records those as ERR rows. Google NEVER returned a verdict for
+// them: the URL was not inspected at all. They are a COLLECTION artifact, not
+// a statement about the page.
+//
+// The runlog is the only place that records which ERR came from a 429, so
+// it is the only reliable way to tell "the API refused us" apart from "the
+// page failed". Verified 2026-12-11: for 2026-12-10 the CSV has 242 ERR
+// rows and the runlog has 242 http=429 lines, with zero difference in
+// either direction.
+//
+// A URL that is 429-blocked must not appear in the attention list: it says
+// nothing about the page, and the next run inspects it normally.
+function loadQuotaBlockedUrls() {
+  const blocked = {}; // date -> Set(url)
+  let files = [];
+  try {
+    files = readdirSync(DATA_DIR)
+      .filter((f) => f.startsWith('gsc-inspection-') && f.endsWith('.runlog'));
+  } catch {
+    return blocked;
+  }
+  for (const f of files) {
+    const date = f.match(/-(\d{4}-\d{2}-\d{2})\.runlog$/)?.[1];
+    if (!date) continue;
+    let raw = '';
+    try {
+      raw = readFileSync(join(DATA_DIR, f), 'utf8');
+    } catch {
+      continue;
+    }
+    const set = new Set();
+    for (const line of raw.split(/\r?\n/)) {
+      // "ERR url=<url> http=429 reason=..."
+      const m = line.match(/ERR url=(.*?) http=429/);
+      if (m) set.add(m[1]);
+    }
+    if (set.size > 0) blocked[date] = set;
+  }
+  return blocked;
+}
+
+const quotaBlocked = loadQuotaBlockedUrls();
+
 // -----------------------------------------------------------------------------
 // 4. Compute metrics
 // -----------------------------------------------------------------------------
@@ -155,6 +203,9 @@ const gscMetrics = (() => {
   for (const day of gscDaily) {
     byDate[day.date] = {
       total: day.rows.length,
+      html: 0, pdf: 0,
+      verdictBearing: 0,
+      quota_blocked: 0,
       indexed: 0, discovered: 0, crawled: 0, unknown: 0,
       canonical: 0, excluded: 0, fail: 0, api_err: 0, neutral: 0, other: 0,
     };
@@ -165,8 +216,27 @@ const gscMetrics = (() => {
       const mob = (r.mobile_usability ?? '').trim();
       const verdict = classify(cov, idx);
 
+      if (/\.pdf$/i.test(r.url ?? '')) byDate[day.date].pdf++;
+      else byDate[day.date].html++;
+      // A row carries a real verdict unless it is an API artifact (ERR) or
+      // a placeholder (SKIPPED). Those must not dilute a pass rate.
+      if (verdict !== 'api_err' && verdict !== 'other') byDate[day.date].verdictBearing++;
+
       byDate[day.date][verdict]++;
-      COVERAGE_BUCKETS[verdict]++;
+      // A quota-blocked row is NOT an API error in the indexing sense: the
+      // URL was never inspected, so Google returned no verdict. Counting it
+      // in api_err would overstate a real collection failure. Track it in
+      // its own bucket instead.
+      const wasQuotaBlocked = verdict === 'api_err'
+        && quotaBlocked[day.date]?.has(r.url) === true;
+      if (wasQuotaBlocked) {
+        byDate[day.date].quota_blocked++;
+        byDate[day.date].api_err--;
+        COVERAGE_BUCKETS.api_err--;
+        COVERAGE_BUCKETS.quota_blocked = (COVERAGE_BUCKETS.quota_blocked ?? 0) + 1;
+      } else {
+        COVERAGE_BUCKETS[verdict]++;
+      }
 
       if (mob === 'PASS' || mob === 'MOBILE_FRIENDLY') mobileBuckets.PASS++;
       else if (mob === 'FAIL' || mob === 'NOT_MOBILE_FRIENDLY') mobileBuckets.FAIL++;
@@ -176,7 +246,9 @@ const gscMetrics = (() => {
       // collect attention URLs: FAIL / API_ERR / mobile FAIL
       const isFail = verdict === 'fail' || verdict === 'api_err';
       const isMobFail = mob === 'FAIL' || mob === 'ERR';
-      if (isFail || isMobFail) {
+      // A 429-blocked URL was never inspected, so it is not an attention
+      // item. Same for mobile ERR on such a row.
+      if (!wasQuotaBlocked && (isFail || isMobFail)) {
         failedUrls.push({
           date: day.date,
           url: r.url,
@@ -190,7 +262,10 @@ const gscMetrics = (() => {
   }
 
   const dates = Object.keys(byDate).sort();
-  const trend = dates.map((d) => ({
+  // A day enters the trend only when it carries real verdicts. The
+  // 2026-09-27 file is all SKIPPED placeholders: it holds no data.
+  const trendDates = dates.filter((d) => byDate[d].verdictBearing > 0);
+  const trend = trendDates.map((d) => ({
     date: d,
     indexed: byDate[d].indexed,
     discovered: byDate[d].discovered,
@@ -199,6 +274,9 @@ const gscMetrics = (() => {
     fail: byDate[d].fail,
     api_err: byDate[d].api_err,
     total: byDate[d].total,
+    html: byDate[d].html,
+    pdf: byDate[d].pdf,
+    verdictBearing: byDate[d].verdictBearing,
     // legacy aliases (kept for chart helpers that read pass/fail/err)
     pass: byDate[d].indexed,
     err: byDate[d].api_err,
@@ -206,20 +284,61 @@ const gscMetrics = (() => {
 
   const latest = dates[dates.length - 1];
   const latestStats = latest ? byDate[latest] : null;
-  const overallPassRate = totalUrls > 0
-    ? Math.round((COVERAGE_BUCKETS.indexed / totalUrls) * 1000) / 10
-    : 0;
+
+  // Pass rate over rows that actually carry a verdict. API artifacts (ERR)
+  // are a COLLECTION failure, not an indexing verdict, so they must not sit
+  // in the denominator. Skipped placeholders are excluded for the same
+  // reason. This is why the headline number moves when the daily scope
+  // changes, even though the site itself did not change.
+  const rateOf = (s) => {
+    const den = s && s.verdictBearing ? s.verdictBearing : 0;
+    return den > 0 ? Math.round((s.indexed / den) * 1000) / 10 : 0;
+  };
+  const latestPassRate = rateOf(latestStats);
+  const overallPassRate = rateOf({
+    indexed: COVERAGE_BUCKETS.indexed,
+    verdictBearing: dates.reduce((a, d) => a + byDate[d].verdictBearing, 0),
+  });
+
+  // Latest-day buckets: the donut must show the CURRENT state, not a sum of
+  // seven files collected under four different scopes.
+  const latestBuckets = {
+    indexed: 0, discovered: 0, crawled: 0, unknown: 0,
+    canonical: 0, excluded: 0, fail: 0, api_err: 0, neutral: 0, other: 0,
+    quota_blocked: 0,
+  };
+  if (latestStats) {
+    for (const k of Object.keys(latestBuckets)) latestBuckets[k] = latestStats[k] ?? 0;
+  }
+  const latestMobileBuckets = { PASS: 0, FAIL: 0, ERR: 0, other: 0 };
+  if (latestStats) {
+    for (const r of gscDaily.find((d) => d.date === latest).rows) {
+      const mob = (r.mobile_usability ?? '').trim();
+      if (mob === 'PASS' || mob === 'MOBILE_FRIENDLY') latestMobileBuckets.PASS++;
+      else if (mob === 'FAIL' || mob === 'NOT_MOBILE_FRIENDLY') latestMobileBuckets.FAIL++;
+      else if (mob === 'ERR' || mob === '') latestMobileBuckets.ERR++;
+      else latestMobileBuckets.other++;
+    }
+  }
 
   return {
     totalUrls,
-    idxBuckets: COVERAGE_BUCKETS, // keep name for downstream chart/legend compat
-    mobileBuckets,
+    idxBuckets: latestBuckets, // latest day, current state
+    allBuckets: COVERAGE_BUCKETS,
+    mobileBuckets: latestMobileBuckets,
+    allMobileBuckets: mobileBuckets,
     trend,
     dates,
     latest,
     latestStats,
+    latestPassRate,
     overallPassRate,
-    failedUrls: failedUrls.slice(0, 30),
+    // Attention list = the LATEST day only. Earlier days carry ERR rows
+    // that were collection artifacts (quota wall / rate limit), and those
+    // URLs were re-inspected later with a clean verdict. Listing them as
+    // "needs attention" would be false.
+    attentionTotal: failedUrls.filter((u) => u.date === latest).length,
+    failedUrls: failedUrls.filter((u) => u.date === latest).slice(0, 30),
   };
 })();
 
@@ -476,6 +595,7 @@ const COV_COLORS = {
   api_err: '#9ca3af',     // dark gray - API error
   neutral: '#d4d4d8',     // light gray - verdict NEUTRAL
   other: '#6b7280',       // dim gray - unclassified
+  quota_blocked: '#cbd5e1', // pale slate - daily quota wall (never inspected)
 };
 const COV_LABELS = {
   indexed: '已索引',
@@ -488,6 +608,7 @@ const COV_LABELS = {
   api_err: 'API 错误',
   neutral: '未生效',
   other: '其它',
+  quota_blocked: '配额未采到',
 };
 const MOB_COLORS = { PASS: '#10b981', FAIL: '#f59e0b', ERR: '#9ca3af', other: '#6b7280' };
 const MOB_LABELS = { PASS: '移动友好', FAIL: '移动不友好', ERR: 'API 错误', other: '未指定' };
@@ -505,9 +626,16 @@ const dataSources = [
 // Build chart fragments
 const gscCoverageChart = svgDonut(gscMetrics.idxBuckets, COV_COLORS);
 const gscCoverageLegend = svgLegend(gscMetrics.idxBuckets, COV_COLORS, COV_LABELS);
-const gscMobileChart = svgDonut(gscMetrics.mobileBuckets, MOB_COLORS);
-const gscMobileLegend = svgLegend(gscMetrics.mobileBuckets, MOB_COLORS, MOB_LABELS);
-const gscTrendChart = svgTrendBars(gscMetrics.trend);
+// The mobile-usability donut is misleading when Google returns no verdict:
+// VERDICT_UNSPECIFIED for every URL renders a 100% "unspecified" pie that
+// reads like a mobile-friendliness result. Say so plainly instead.
+const mobileHasVerdict = gscMetrics.mobileBuckets.PASS + gscMetrics.mobileBuckets.FAIL > 0;
+const gscMobileChart = mobileHasVerdict
+  ? svgDonut(gscMetrics.mobileBuckets, MOB_COLORS)
+  : '<div class="muted">当日无移动端判定数据<br><span class="stamp">Google 对本属性返回 VERDICT_UNSPECIFIED（未提供移动可用性结论），故不展示该图</span></div>';
+const gscMobileLegend = mobileHasVerdict
+  ? svgLegend(gscMetrics.mobileBuckets, MOB_COLORS, MOB_LABELS)
+  : '';const gscTrendChart = svgTrendBars(gscMetrics.trend);
 const baiduClicksChart = svgTrendLine(baiduMetrics.trend, 'clicks', '#3b82f6');
 const baiduImprChart = svgTrendLine(baiduMetrics.trend, 'impressions', '#8b5cf6');
 
@@ -557,7 +685,7 @@ const baiduNoRankRows = baiduMetrics.noRankRows.length === 0
 
 // Latest-day stats
 const latestGsc = gscMetrics.latest
-  ? `${gscMetrics.latest} · 总 ${gscMetrics.latestStats.total} / 已索引 ${gscMetrics.latestStats.indexed} / 失败 ${gscMetrics.latestStats.fail} / API 错误 ${gscMetrics.latestStats.api_err}`
+  ? `${gscMetrics.latest} · 页面 ${gscMetrics.latestStats.html} + PDF ${gscMetrics.latestStats.pdf} · 已索引 ${gscMetrics.latestStats.indexed} · 有效判定 ${gscMetrics.latestStats.verdictBearing} · API 错误 ${gscMetrics.latestStats.api_err}`
   : '无 GSC 数据';
 const latestBaidu = baiduMetrics.latest
   ? `${baiduMetrics.latest} · 总 ${baiduMetrics.latestStats.total} 词 / 有排名 ${baiduMetrics.latestStats.ranked} / 无排名 ${baiduMetrics.latestStats.no_rank} / ERR ${baiduMetrics.latestStats.err}`
@@ -617,6 +745,8 @@ const PAGE_CSS = `
   .alert { background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px;
     padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
   .alert strong { color: #92400e; }
+  .alert-info { background: #eff6ff; border-color: #93c5fd; }
+  .alert-info strong { color: #1e40af; }
 `;
 
 // Build template vars
@@ -624,9 +754,13 @@ const TPL_VARS = {
   TITLE: 'SEO 控制台 · jinman-plastics.com.cn',
   CSS: PAGE_CSS,
   GENERATED_AT: escapeHtml(todayBj),
-  KPI_GSC_TOTAL: gscMetrics.totalUrls,
-  KPI_GSC_PASSRATE: gscMetrics.overallPassRate + '%',
-  KPI_GSC_FAILED: gscMetrics.failedUrls.length,
+  KPI_GSC_TOTAL: gscMetrics.latestStats ? gscMetrics.latestStats.verdictBearing : 0,
+  KPI_GSC_PASSRATE: gscMetrics.latestPassRate + '%',
+  KPI_GSC_FAILED: gscMetrics.attentionTotal,
+  KPI_GSC_SCOPE: gscMetrics.latestStats
+    ? `${gscMetrics.latestStats.html} 页面 + ${gscMetrics.latestStats.pdf} PDF（当日采集口径）`
+    : '无数据',
+  KPI_GSC_QUOTA_NOTE: 'URL Inspection API 每属性每天 2000 次配额，太平洋 00:00（北京时间 16:00）重置；当天采不完的 URL 不计入错误。',
   KPI_GSC_LATEST: escapeHtml(latestGsc),
   KPI_BAIDU_TOTAL: baiduMetrics.totalRows,
   KPI_BAIDU_CLICKS: baiduMetrics.totalClicks,

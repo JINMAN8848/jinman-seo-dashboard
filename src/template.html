@@ -20,21 +20,27 @@
   <strong>📊 提示</strong>：本控制台由 L1 调度师自动构建，数据源 <code>F:\OpenClaw\workspace\seo-data\*.csv</code>，无 CDN、无外部 API 依赖。每月初可手动跑 <code>node build.mjs</code> 刷新。
 </div>
 
+<div class="alert alert-info">
+  <strong>📐 口径说明</strong>：本站 sitemap 共 2242 个 URL（页面 1881 + PDF 361）。Search Console 的 URL Inspection API <strong>每属性每天仅 2000 次配额</strong>，且配额在<strong>太平洋时间 00:00（北京时间 16:00）重置</strong>，所以单日无法采完全部 URL。
+  <br>当前口径：<strong>页面每天全采</strong>（1881），<strong>PDF 按日轮转切片</strong>（每日约 91 条，4 天覆盖全部 361 条）。
+  <br>因此：<strong>通过率只针对当日「有效判定」的 URL</strong>（已索引 ÷ 有效判定）；API 错误与未采集的 URL <strong>不计入错误</strong>——它们是采集侧状态，不是 Google 对页面的判决。
+</div>
+
 <div class="kpi-grid">
   <div class="kpi">
     <div class="label">GSC 检查 URLs</div>
     <div class="value">{{KPI_GSC_TOTAL}}</div>
-    <div class="detail">最近：{{KPI_GSC_LATEST}}</div>
+    <div class="detail">当日有效判定数 · {{KPI_GSC_SCOPE}}</div>
   </div>
   <div class="kpi">
     <div class="label">索引通过率</div>
     <div class="value">{{KPI_GSC_PASSRATE}}</div>
-    <div class="detail">全部 GSC 数据累计</div>
+    <div class="detail">当日已索引 ÷ 有效判定（不含 API 错误）</div>
   </div>
   <div class="kpi">
     <div class="label">失败/错误 URL</div>
     <div class="value">{{KPI_GSC_FAILED}}</div>
-    <div class="detail">需关注列表（详见下方）</div>
+    <div class="detail">仅当日 · 需关注列表（详见下方）</div>
   </div>
   <div class="kpi">
     <div class="label">百度关键词</div>
@@ -68,7 +74,7 @@
 
   <div class="card card-full">
     <h2>📈 GSC 索引状态趋势（按日）</h2>
-    <p class="stamp">绿 = 已索引 / 红 = 失败 / 灰 = API 错误</p>
+    <p class="stamp">绿 = 已索引 / 红 = 失败 / 灰 = API 错误。<strong>各日采集口径不同</strong>（早期为 682 条子集，现为页面全采 + PDF 轮转），柱高不可直接相比；同批 URL 的同期对比才是可比指标。</p>
     {{GSC_TREND_CHART}}
   </div>
 
@@ -85,6 +91,7 @@
 
 <div class="card">
   <h2>🚨 失败 / 错误 URL 列表（需关注）</h2>
+  <p class="stamp">仅列 <strong>当日</strong> 的失败与 API 错误。历史日期里的 ERR 行是采集侧产物（配额墙／限流），那些 URL 后来已重新检查并拿到真实结论，因此不再列在这里。</p>
   <table>
     <thead>
       <tr><th>日期</th><th>URL</th><th>覆盖率</th><th>索引状态</th><th>移动可用</th></tr>

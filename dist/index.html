@@ -57,6 +57,8 @@
   .alert { background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px;
     padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
   .alert strong { color: #92400e; }
+  .alert-info { background: #eff6ff; border-color: #93c5fd; }
+  .alert-info strong { color: #1e40af; }
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@
 <header>
   <div>
     <h1>SEO 控制台 · jinman-plastics.com.cn</h1>
-    <div class="stamp">生成时间：2026-12-9 22:36:18</div>
+    <div class="stamp">生成时间：2026-12-11 10:45:42</div>
   </div>
 </header>
 
@@ -73,21 +75,27 @@
   <strong>📊 提示</strong>：本控制台由 L1 调度师自动构建，数据源 <code>F:\OpenClaw\workspace\seo-data\*.csv</code>，无 CDN、无外部 API 依赖。每月初可手动跑 <code>node build.mjs</code> 刷新。
 </div>
 
+<div class="alert alert-info">
+  <strong>📐 口径说明</strong>：本站 sitemap 共 2242 个 URL（页面 1881 + PDF 361）。Search Console 的 URL Inspection API <strong>每属性每天仅 2000 次配额</strong>，且配额在<strong>太平洋时间 00:00（北京时间 16:00）重置</strong>，所以单日无法采完全部 URL。
+  <br>当前口径：<strong>页面每天全采</strong>（1881），<strong>PDF 按日轮转切片</strong>（每日约 91 条，4 天覆盖全部 361 条）。
+  <br>因此：<strong>通过率只针对当日「有效判定」的 URL</strong>（已索引 ÷ 有效判定）；API 错误与未采集的 URL <strong>不计入错误</strong>——它们是采集侧状态，不是 Google 对页面的判决。
+</div>
+
 <div class="kpi-grid">
   <div class="kpi">
     <div class="label">GSC 检查 URLs</div>
-    <div class="value">2055</div>
-    <div class="detail">最近：2026-12-09 · 总 682 / 已索引 415 / 失败 0 / API 错误 0</div>
+    <div class="value">2000</div>
+    <div class="detail">当日有效判定数 · 1881 页面 + 361 PDF（当日采集口径）</div>
   </div>
   <div class="kpi">
     <div class="label">索引通过率</div>
-    <div class="value">45.5%</div>
-    <div class="detail">全部 GSC 数据累计</div>
+    <div class="value">51.5%</div>
+    <div class="detail">当日已索引 ÷ 有效判定（不含 API 错误）</div>
   </div>
   <div class="kpi">
     <div class="label">失败/错误 URL</div>
-    <div class="value">30</div>
-    <div class="detail">需关注列表（详见下方）</div>
+    <div class="value">0</div>
+    <div class="detail">仅当日 · 需关注列表（详见下方）</div>
   </div>
   <div class="kpi">
     <div class="label">百度关键词</div>
@@ -110,69 +118,55 @@
     <circle cx="80" cy="80" r="66" fill="none" stroke="#e5e7eb" stroke-width="28" />
     <circle cx="80" cy="80" r="66" fill="none"
         stroke="#10b981" stroke-width="28"
-        stroke-dasharray="188.67900988129065 414.6902302738527" stroke-dashoffset="0"
+        stroke-dasharray="190.32838847091634 414.6902302738527" stroke-dashoffset="0"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#3b82f6" stroke-width="28"
-        stroke-dasharray="82.73625032227719 414.6902302738527" stroke-dashoffset="-188.67900988129065"
+        stroke-dasharray="24.600267897601434 414.6902302738527" stroke-dashoffset="-190.32838847091634"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#60a5fa" stroke-width="28"
-        stroke-dasharray="14.125701274535128 414.6902302738527" stroke-dashoffset="-271.4152602035678"
+        stroke-dasharray="19.60622854996806 414.6902302738527" stroke-dashoffset="-214.92865636851775"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#f59e0b" stroke-width="28"
-        stroke-dasharray="31.076542803977283 414.6902302738527" stroke-dashoffset="-285.54096147810293"
+        stroke-dasharray="81.38434492439572 414.6902302738527" stroke-dashoffset="-234.53488491848583"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#8b5cf6" stroke-width="28"
-        stroke-dasharray="1.008978662466795 414.6902302738527" stroke-dashoffset="-316.61750428208023"
+        stroke-dasharray="0.18496442028271753 414.6902302738527" stroke-dashoffset="-315.9192298428816"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#a3a3a3" stroke-width="28"
-        stroke-dasharray="0.201795732493359 414.6902302738527" stroke-dashoffset="-317.62648294454704"
-        transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
-        stroke="#9ca3af" stroke-width="28"
-        stroke-dasharray="43.789673951058894 414.6902302738527" stroke-dashoffset="-317.8282786770404"
+        stroke-dasharray="0.18496442028271753 414.6902302738527" stroke-dashoffset="-316.1041942631643"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
         stroke="#d4d4d8" stroke-width="28"
-        stroke-dasharray="18.363411656895668 414.6902302738527" stroke-dashoffset="-361.6179526280993"
+        stroke-dasharray="53.63968188198809 414.6902302738527" stroke-dashoffset="-316.28915868344694"
         transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
-        stroke="#6b7280" stroke-width="28"
-        stroke-dasharray="34.708865988857745 414.6902302738527" stroke-dashoffset="-379.981364284995"
+        stroke="#cbd5e1" stroke-width="28"
+        stroke-dasharray="44.76138970841764 414.6902302738527" stroke-dashoffset="-369.92884056543505"
         transform="rotate(-90 80 80)" />
     <text x="80" y="80" text-anchor="middle" dominant-baseline="middle"
-      font-size="26.666666666666668" font-weight="600" fill="#111827">2055</text>
+      font-size="26.666666666666668" font-weight="600" fill="#111827">2242</text>
   </svg>
-      <ul class="legend"><li><span class="swatch" style="background:#10b981"></span>已索引 <strong>935</strong></li><li><span class="swatch" style="background:#3b82f6"></span>已发现未索引 <strong>410</strong></li><li><span class="swatch" style="background:#60a5fa"></span>已抓取未索引 <strong>70</strong></li><li><span class="swatch" style="background:#f59e0b"></span>Google 未知 <strong>154</strong></li><li><span class="swatch" style="background:#8b5cf6"></span>规范页 <strong>5</strong></li><li><span class="swatch" style="background:#a3a3a3"></span>被排除 <strong>1</strong></li><li><span class="swatch" style="background:#ef4444"></span>索引失败 <strong>0</strong></li><li><span class="swatch" style="background:#9ca3af"></span>API 错误 <strong>217</strong></li><li><span class="swatch" style="background:#d4d4d8"></span>未生效 <strong>91</strong></li><li><span class="swatch" style="background:#6b7280"></span>其它 <strong>172</strong></li></ul>
+      <ul class="legend"><li><span class="swatch" style="background:#10b981"></span>已索引 <strong>1029</strong></li><li><span class="swatch" style="background:#3b82f6"></span>已发现未索引 <strong>133</strong></li><li><span class="swatch" style="background:#60a5fa"></span>已抓取未索引 <strong>106</strong></li><li><span class="swatch" style="background:#f59e0b"></span>Google 未知 <strong>440</strong></li><li><span class="swatch" style="background:#8b5cf6"></span>规范页 <strong>1</strong></li><li><span class="swatch" style="background:#a3a3a3"></span>被排除 <strong>1</strong></li><li><span class="swatch" style="background:#ef4444"></span>索引失败 <strong>0</strong></li><li><span class="swatch" style="background:#9ca3af"></span>API 错误 <strong>0</strong></li><li><span class="swatch" style="background:#d4d4d8"></span>未生效 <strong>290</strong></li><li><span class="swatch" style="background:#6b7280"></span>其它 <strong>0</strong></li><li><span class="swatch" style="background:#cbd5e1"></span>配额未采到 <strong>242</strong></li></ul>
     </div>
   </div>
 
   <div class="card">
     <h2>📱 移动友好率</h2>
     <div class="chart-wrap">
-      <svg viewBox="0 0 160 160" class="chart-svg" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="80" cy="80" r="66" fill="none" stroke="#e5e7eb" stroke-width="28" />
-    <circle cx="80" cy="80" r="66" fill="none"
-        stroke="#9ca3af" stroke-width="28"
-        stroke-dasharray="43.789673951058894 414.6902302738527" stroke-dashoffset="0"
-        transform="rotate(-90 80 80)" /><circle cx="80" cy="80" r="66" fill="none"
-        stroke="#6b7280" stroke-width="28"
-        stroke-dasharray="370.90055632279376 414.6902302738527" stroke-dashoffset="-43.789673951058894"
-        transform="rotate(-90 80 80)" />
-    <text x="80" y="80" text-anchor="middle" dominant-baseline="middle"
-      font-size="26.666666666666668" font-weight="600" fill="#111827">2055</text>
-  </svg>
-      <ul class="legend"><li><span class="swatch" style="background:#10b981"></span>移动友好 <strong>0</strong></li><li><span class="swatch" style="background:#f59e0b"></span>移动不友好 <strong>0</strong></li><li><span class="swatch" style="background:#9ca3af"></span>API 错误 <strong>217</strong></li><li><span class="swatch" style="background:#6b7280"></span>未指定 <strong>1838</strong></li></ul>
+      <div class="muted">当日无移动端判定数据<br><span class="stamp">Google 对本属性返回 VERDICT_UNSPECIFIED（未提供移动可用性结论），故不展示该图</span></div>
+      
     </div>
   </div>
 
   <div class="card card-full">
     <h2>📈 GSC 索引状态趋势（按日）</h2>
-    <p class="stamp">绿 = 已索引 / 红 = 失败 / 灰 = API 错误</p>
+    <p class="stamp">绿 = 已索引 / 红 = 失败 / 灰 = API 错误。<strong>各日采集口径不同</strong>（早期为 682 条子集，现为页面全采 + PDF 轮转），柱高不可直接相比；同批 URL 的同期对比才是可比指标。</p>
     <svg viewBox="0 0 640 220" class="chart-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
     <line x1="50" y1="180" x2="624" y2="180" stroke="#f3f4f6" stroke-width="1" />
       <text x="44" y="184" text-anchor="end" font-size="10" fill="#9ca3af">0</text><line x1="50" y1="140" x2="624" y2="140" stroke="#f3f4f6" stroke-width="1" />
-      <text x="44" y="144" text-anchor="end" font-size="10" fill="#9ca3af">171</text><line x1="50" y1="100" x2="624" y2="100" stroke="#f3f4f6" stroke-width="1" />
-      <text x="44" y="104" text-anchor="end" font-size="10" fill="#9ca3af">341</text><line x1="50" y1="60" x2="624" y2="60" stroke="#f3f4f6" stroke-width="1" />
-      <text x="44" y="64" text-anchor="end" font-size="10" fill="#9ca3af">512</text><line x1="50" y1="20" x2="624" y2="20" stroke="#f3f4f6" stroke-width="1" />
-      <text x="44" y="24" text-anchor="end" font-size="10" fill="#9ca3af">682</text>
-    <text x="107.4" y="202" text-anchor="middle" font-size="11" fill="#6b7280">09-27</text><rect x="182.02" y="161.93548387096774" width="80.36" height="3.0498533724340176" fill="#10b981" /><rect x="182.02" y="164.98533724340177" width="80.36" height="0.23460410557184752" fill="#9ca3af" /><text x="222.20000000000002" y="202" text-anchor="middle" font-size="11" fill="#6b7280">09-28</text><rect x="296.82000000000005" y="20" width="80.36" height="60.52785923753666" fill="#10b981" /><rect x="296.82000000000005" y="80.52785923753666" width="80.36" height="50.67448680351906" fill="#9ca3af" /><text x="337" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-07</text><rect x="411.62" y="76.30498533724341" width="80.36" height="58.416422287390034" fill="#10b981" /><text x="451.79999999999995" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-08</text><rect x="526.42" y="20" width="80.36" height="97.36070381231671" fill="#10b981" /><text x="566.6" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-09</text>
+      <text x="44" y="144" text-anchor="end" font-size="10" fill="#9ca3af">561</text><line x1="50" y1="100" x2="624" y2="100" stroke="#f3f4f6" stroke-width="1" />
+      <text x="44" y="104" text-anchor="end" font-size="10" fill="#9ca3af">1121</text><line x1="50" y1="60" x2="624" y2="60" stroke="#f3f4f6" stroke-width="1" />
+      <text x="44" y="64" text-anchor="end" font-size="10" fill="#9ca3af">1682</text><line x1="50" y1="20" x2="624" y2="20" stroke="#f3f4f6" stroke-width="1" />
+      <text x="44" y="24" text-anchor="end" font-size="10" fill="#9ca3af">2242</text>
+    <rect x="67.22" y="174.5049063336307" width="80.36" height="0.927743086529884" fill="#10b981" /><rect x="67.22" y="175.43264942016057" width="80.36" height="0.07136485280999108" fill="#9ca3af" /><text x="107.4" y="202" text-anchor="middle" font-size="11" fill="#6b7280">09-28</text><rect x="182.02" y="131.32917038358607" width="80.36" height="18.412132024977698" fill="#10b981" /><rect x="182.02" y="149.74130240856377" width="80.36" height="15.414808206958073" fill="#9ca3af" /><text x="222.20000000000002" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-07</text><rect x="296.82000000000005" y="148.45673505798393" width="80.36" height="17.769848349687777" fill="#10b981" /><text x="337" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-08</text><rect x="411.62" y="131.32917038358607" width="80.36" height="29.6164139161463" fill="#10b981" /><text x="451.79999999999995" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-09</text><rect x="526.42" y="20" width="80.36" height="73.43443354148081" fill="#10b981" /><text x="566.6" y="202" text-anchor="middle" font-size="11" fill="#6b7280">12-10</text>
   </svg>
   </div>
 
@@ -199,222 +193,13 @@
 
 <div class="card">
   <h2>🚨 失败 / 错误 URL 列表（需关注）</h2>
+  <p class="stamp">仅列 <strong>当日</strong> 的失败与 API 错误。历史日期里的 ERR 行是采集侧产物（配额墙／限流），那些 URL 后来已重新检查并拿到真实结论，因此不再列在这里。</p>
   <table>
     <thead>
       <tr><th>日期</th><th>URL</th><th>覆盖率</th><th>索引状态</th><th>移动可用</th></tr>
     </thead>
     <tbody>
-      
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eva/datasheet-appeel-11d888/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/elvaloy-hp771/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/escor-5050/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/escor-5070/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-escor-5110/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-escor-5200/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-arkema-ethacryl-30/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-exxtra-adhere-eaa14009/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-exxtra-adhere-eaa8206/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-exxtra-adhere-eaa8206hs/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-exxonmobil-exxtra-adhere-eaa8409/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/lotryl-28ma175/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-nippon-shokubai-ecoflex-f-blend/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/nucrel-0609/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/nucrel-0903/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/nucrel-0910/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/nucrel-1207/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/nucrel-2806/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-nucrel-30705/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-nucrel-30707/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-nucrel-ae/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/primacor-1320/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/primacor-1410/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-1430/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-3150/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-3330/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-3340/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-3440/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-3460/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
-    <tr>
-      <td><code>2026-12-07</code></td>
-      <td class="url"><code>https://jinman-plastics.com.cn/products/eaa/eaa-primacor-4608/</code></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-      <td><span class="tag tag-err">ERR</span></td>
-    </tr>
+      <tr><td colspan="5" class="muted">无失败/错误 URL</td></tr>
     </tbody>
   </table>
 </div>
@@ -601,11 +386,11 @@
 <footer>
   <strong>数据源：</strong>
   <ul>
-    <li><code>baidu-keyword-rank-2026-09-28.csv (38 行)</code></li><li><code>baidu-keyword-rank-2026-09-27.csv (38 行)</code></li><li><code>gsc-inspection-2026-12-09.csv (682 行)</code></li><li><code>gsc-inspection-2026-12-08.csv (442 行)</code></li><li><code>gsc-inspection-2026-12-07.csv (682 行)</code></li><li><code>gsc-inspection-2026-09-28.csv (77 行)</code></li><li><code>gsc-inspection-2026-09-27.csv (172 行)</code></li>
+    <li><code>baidu-keyword-rank-2026-09-28.csv (38 行)</code></li><li><code>baidu-keyword-rank-2026-09-27.csv (38 行)</code></li><li><code>gsc-inspection-2026-12-10.csv (2242 行)</code></li><li><code>gsc-inspection-2026-12-09.csv (682 行)</code></li><li><code>gsc-inspection-2026-12-08.csv (442 行)</code></li><li><code>gsc-inspection-2026-12-07.csv (682 行)</code></li><li><code>gsc-inspection-2026-09-28.csv (77 行)</code></li><li><code>gsc-inspection-2026-09-27.csv (172 行)</code></li>
   </ul>
   <p>构建脚本：<code>F:\OpenClaw\workspace\seo-dashboard\build.mjs</code></p>
   <p>模板：<code>F:\OpenClaw\workspace\seo-dashboard\src\template.html</code></p>
-  <p>生成 UTC 时间戳：<code>2026-12-09 14:36:18 UTC</code></p>
+  <p>生成 UTC 时间戳：<code>2026-12-11 02:45:42 UTC</code></p>
 </footer>
 
 </div>
