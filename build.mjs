@@ -758,7 +758,7 @@ const TPL_VARS = {
   KPI_GSC_PASSRATE: gscMetrics.latestPassRate + '%',
   KPI_GSC_FAILED: gscMetrics.attentionTotal,
   KPI_GSC_SCOPE: gscMetrics.latestStats
-    ? `${gscMetrics.latestStats.html} 页面 + ${gscMetrics.latestStats.pdf} PDF（当日采集口径）`
+    ? `${gscMetrics.latest} · ${gscMetrics.latestStats.html} 页面 + ${gscMetrics.latestStats.pdf} PDF`
     : '无数据',
   KPI_GSC_QUOTA_NOTE: 'URL Inspection API 每属性每天 2000 次配额，太平洋 00:00（北京时间 16:00）重置；当天采不完的 URL 不计入错误。',
   KPI_GSC_LATEST: escapeHtml(latestGsc),
